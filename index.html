@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Онлайн-запись</title>
+  <meta name="description" content="Онлайн-запись на услуги: выберите услугу, удобное время и запишитесь. Сертификаты и промокоды." />
+  <meta name="theme-color" content="#101416" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ===== ПУБЛИЧНАЯ СТРАНИЦА ===== -->
+  <div id="public">
+    <header class="hero">
+      <div class="wrap">
+        <div class="hero-top">
+          <div class="avatar" id="avatar">М</div>
+          <div class="hero-name-wrap">
+            <h1 id="masterName">Онлайн-запись</h1>
+            <p id="masterDesc" class="muted">Выберите услугу и удобное время — запись занимает полминуты.</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a id="heroTelegram" class="btn btn-ghost" target="_blank" rel="noopener" href="#">Telegram</a>
+          <a id="heroWhatsapp" class="btn btn-ghost" target="_blank" rel="noopener" href="#">WhatsApp</a>
+          <a id="heroPhone" class="btn btn-ghost" href="#">Позвонить</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Услуги -->
+      <section id="servicesSection">
+        <h2>Услуги и цены</h2>
+        <div id="servicesGrid" class="cards"></div>
+      </section>
+
+      <!-- Запись -->
+      <section id="bookingSection">
+        <h2>Запись</h2>
+        <ol class="steps" id="stepsBar">
+          <li data-step="1" class="active">Услуга</li>
+          <li data-step="2">Время</li>
+          <li data-step="3">Контакты</li>
+        </ol>
+
+        <div id="stepService" class="step active">
+          <p class="muted">Выберите услугу:</p>
+          <div id="serviceList" class="picklist"></div>
+        </div>
+
+        <div id="stepTime" class="step">
+          <button class="backlink" id="backToService">← изменить услугу</button>
+          <div id="chosenServiceLine" class="chosen-line"></div>
+          <p class="muted">Выберите день:</p>
+          <div id="daysRow" class="days"></div>
+          <p class="muted">Выберите время:</p>
+          <div id="slotsRow" class="slots"><span class="muted">Загружаю…</span></div>
+        </div>
+
+        <div id="stepContact" class="step">
+          <button class="backlink" id="backToTime">← изменить время</button>
+          <div id="chosenTimeLine" class="chosen-line"></div>
+          <form id="bookingForm">
+            <label>Ваше имя <input type="text" id="fName" required maxlength="80" autocomplete="name" /></label>
+            <label>Телефон или Telegram
+              <input type="text" id="fContact" required maxlength="120" placeholder="+7… или @username" autocomplete="tel" />
+            </label>
+            <label>Комментарий <em>(необязательно)</em>
+              <input type="text" id="fNote" maxlength="200" placeholder="Например: удобнее после 18:00" />
+            </label>
+            <div id="codeBlock" class="code-block">
+              <label>Промокод или сертификат <em>(необязательно)</em>
+                <input type="text" id="fCode" maxlength="20" placeholder="XXXX-XXXX" autocapitalize="characters" />
+                <span id="codeStatus" class="code-status"></span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-wide" id="submitBooking">Записаться</button>
+            <p id="bookingError" class="error hidden"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- Проверка сертификата -->
+      <section id="checkSection">
+        <h2>Есть сертификат или промокод?</h2>
+        <p class="muted">Введите код — покажу его условия и срок действия.</p>
+        <div class="check-row">
+          <input type="text" id="checkCode" maxlength="20" placeholder="XXXX-XXXX" autocapitalize="characters" />
+          <button class="btn btn-secondary" id="checkBtn">Проверить</button>
+        </div>
+        <p id="checkResult" class="hidden"></p>
+      </section>
+
+      <footer id="siteFooter" class="muted small"></footer>
+    </main>
+  </div>
+
+  <!-- ===== УСПЕХ ===== -->
+  <div id="successOverlay" class="overlay hidden">
+    <div class="modal">
+      <div class="ok-emoji">✓</div>
+      <h2>Вы записаны!</h2>
+      <p id="successText"></p>
+      <p id="successCodeNote" class="muted small hidden"></p>
+      <button class="btn btn-primary" id="successClose">Отлично</button>
+    </div>
+  </div>
+
+  <!-- ===== АДМИНКА ===== -->
+  <div id="admin" class="hidden">
+    <div class="wrap">
+      <header class="admin-head">
+        <h1>Админ-панель</h1>
+        <button class="btn btn-ghost" id="adminExit">Выйти на сайт</button>
+      </header>
+
+      <!-- Вход -->
+      <div id="adminLogin">
+        <p class="muted">Введите PIN-код администратора.</p>
+        <input type="password" id="adminPin" inputmode="numeric" maxlength="12" placeholder="PIN" />
+        <button class="btn btn-primary" id="adminLoginBtn">Войти</button>
+        <p id="adminLoginError" class="error hidden"></p>
+        <p class="muted small">PIN задаётся один раз при первом входе (в демо-режиме — на этом устройстве; с бэкендом — в таблице Google).</p>
+      </div>
+
+      <!-- Кабинет -->
+      <div id="adminPanel" class="hidden">
+        <nav class="tabs">
+          <button class="tab active" data-tab="codes">Сертификаты и промокоды</button>
+          <button class="tab" data-tab="bookings">Записи</button>
+          <button class="tab" data-tab="services">Услуги</button>
+          <button class="tab" data-tab="schedule">Расписание</button>
+          <button class="tab" data-tab="settings">Настройки</button>
+        </nav>
+
+        <!-- Коды -->
+        <section id="tab-codes" class="tabpane active">
+          <h2>Выдать коды</h2>
+          <div class="gen-grid">
+            <label>Тип
+              <select id="genType">
+                <option value="cert_amount">Сертификат (неименованный) — на сумму</option>
+                <option value="cert_service">Сертификат (неименованный) — на услугу</option>
+                <option value="promo_percent">Промокод — скидка %</option>
+                <option value="promo_fixed">Промокод — скидка ₽</option>
+              </select>
+            </label>
+            <label id="genAmountWrap">Сумма, ₽ <input type="number" id="genAmount" min="1" value="3000" /></label>
+            <label id="genServiceWrap" class="hidden">Услуга <select id="genService"></select></label>
+            <label id="genPercentWrap">Скидка, % <input type="number" id="genPercent" min="1" max="100" value="10" /></label>
+            <label>Сколько кодов <input type="number" id="genCount" min="1" max="50" value="1" /></label>
+            <label>Действует до <input type="date" id="genExpires" /></label>
+            <label>Количество применений на код <input type="number" id="genUses" min="1" max="100" value="1" /></label>
+          </div>
+          <button class="btn btn-primary" id="genBtn">Сгенерировать</button>
+          <p id="genResult" class="muted"></p>
+
+          <h2>Выданные коды</h2>
+          <div class="list-tools">
+            <input type="text" id="codesFilter" placeholder="Поиск по коду…" />
+            <button class="btn btn-ghost" id="codesExport">Скачать список</button>
+          </div>
+          <div class="table-wrap"><table id="codesTable"><thead>
+            <tr><th>Код</th><th>Тип</th><th>Значение</th><th>Действует до</th><th>Применений</th><th>Статус</th><th></th></tr>
+          </thead><tbody></tbody></table></div>
+        </section>
+
+        <!-- Записи -->
+        <section id="tab-bookings" class="tabpane">
+          <h2>Записи клиентов</h2>
+          <div class="list-tools"><button class="btn btn-ghost" id="bookingsRefresh">Обновить</button></div>
+          <div class="table-wrap"><table id="bookingsTable"><thead>
+            <tr><th>Дата</th><th>Время</th><th>Имя</th><th>Контакт</th><th>Услуга</th><th>Код</th><th>Комментарий</th><th></th></tr>
+          </thead><tbody></tbody></table></div>
+        </section>
+
+        <!-- Услуги -->
+        <section id="tab-services" class="tabpane">
+          <h2>Услуги</h2>
+          <div id="servicesAdmin" class="svc-admin"></div>
+          <button class="btn btn-secondary" id="addService">+ Добавить услугу</button>
+          <button class="btn btn-primary" id="saveServices">Сохранить услуги</button>
+          <p id="servicesSaved" class="muted hidden">Сохранено ✓</p>
+        </section>
+
+        <!-- Расписание -->
+        <section id="tab-schedule" class="tabpane">
+          <h2>Расписание</h2>
+          <div id="weeklyHours"></div>
+          <label class="inline-label">Интервал между записями: <input type="number" id="slotInterval" min="10" max="240" step="5" /> минут</label>
+          <label class="inline-label">Горизонт расписания: <input type="number" id="daysAhead" min="1" max="60" /> дней вперёд</label>
+          <button class="btn btn-primary" id="saveSchedule">Сохранить расписание</button>
+          <p id="scheduleSaved" class="muted hidden">Сохранено ✓</p>
+        </section>
+
+        <!-- Настройки -->
+        <section id="tab-settings" class="tabpane">
+          <h2>Настройки страницы</h2>
+          <label>Название / имя мастера <input type="text" id="setName" maxlength="80" /></label>
+          <label>Краткое описание <input type="text" id="setDesc" maxlength="200" /></label>
+          <label>Буква-аватар <em>(1 символ)</em> <input type="text" id="setAvatar" maxlength="1" /></label>
+          <label>Телефон <input type="text" id="setPhone" placeholder="+7…" /></label>
+          <label>Telegram (без @ или ссылка) <input type="text" id="setTelegram" placeholder="username или https://t.me/…" /></label>
+          <label>Ссылка для Яндекс Карт (необязательно) <input type="text" id="setMaps" placeholder="https://yandex.ru/maps/…" /></label>
+          <label>Текст в подвале <input type="text" id="setFooter" maxlength="200" /></label>
+          <button class="btn btn-primary" id="saveSettings">Сохранить настройки</button>
+          <p id="settingsSaved" class="muted hidden">Сохранено ✓</p>
+
+          <h2>Бэкенд (Google Sheets)</h2>
+          <p class="muted small">Чтобы записи и коды работали на всех устройствах, вставьте сюда адрес веб-приложения Apps Script и сохраните.</p>
+          <label>URL веб-приложения <input type="text" id="setApiUrl" placeholder="https://script.google.com/macros/s/…/exec" /></label>
+          <button class="btn btn-secondary" id="saveApi">Сохранить URL бэкенда</button>
+          <p id="apiSaved" class="muted hidden">Сохранено ✓</p>
+          <p class="muted small">До подключения бэкенда сайт работает в демо-режиме: записи и коды живут только на этом устройстве.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ПЕЧАТЬ СЕРТИФИКАТА ===== -->
+  <div id="certOverlay" class="overlay hidden">
+    <div class="modal cert-modal">
+      <div class="cert" id="certCard">
+        <div class="cert-brand" id="certBrand">СЕРТИФИКАТ</div>
+        <div class="cert-title" id="certTitle">Подарочный сертификат</div>
+        <div class="cert-value" id="certValue">3 000 ₽</div>
+        <div class="cert-code" id="certCode">XXXX-XXXX</div>
+        <div class="cert-meta" id="certMeta">Действителен до 31.12.2027 · Предъявите код при записи</div>
+        <div class="cert-brandname" id="certBrandName">Онлайн-запись</div>
+      </div>
+      <div class="cert-actions">
+        <button class="btn btn-primary" id="certPrint">Печать / PDF</button>
+        <button class="btn btn-ghost" id="certClose">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
